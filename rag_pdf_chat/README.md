@@ -70,8 +70,8 @@ flowchart LR
 ### 1. Install Ollama and the models
 
 ```bash
-git clone https://github.com/<your-github-username>/rag_pdf_chat.git
-cd rag_pdf_chat
+git clone -b 20.0 https://github.com/mayank-ptl/rag_pdf_chat.git
+cd rag_pdf_chat/rag_pdf_chat
 ./scripts/install_ollama.sh                 # Ollama on the same machine as Odoo
 # or
 ./scripts/install_ollama.sh --listen-all    # Ollama on a dedicated (GPU) server
@@ -83,8 +83,9 @@ test. See [docs/INSTALL_OLLAMA.md](docs/INSTALL_OLLAMA.md) for Docker, macOS, Wi
 ### 2. Install the Odoo module
 
 ```bash
-# the repository folder must be named "rag_pdf_chat" and be in one of your addons paths
-cp -r rag_pdf_chat /path/to/your/custom/addons/
+# the module is the "rag_pdf_chat" folder inside the repository:
+# add the cloned repository to your addons path, or copy the module folder into one
+cp -r rag_pdf_chat /path/to/your/custom/addons/    # run from the repository root
 
 ./odoo-bin -c odoo.conf -d mydb -i rag_pdf_chat
 ```
