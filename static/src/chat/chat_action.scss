@@ -1,0 +1,116 @@
+.o_rag_chat {
+    .o_rag_min_w_0 {
+        min-width: 0; // lets flex children truncate instead of overflowing
+    }
+
+    .oi {
+        font-size: 1.15em;
+        line-height: 1;
+        vertical-align: middle;
+    }
+
+    .o_rag_sidebar {
+        width: 280px;
+        min-width: 220px;
+        background-color: $o-gray-100;
+    }
+
+    .o_rag_sidebar_title {
+        font-size: 0.7rem;
+        letter-spacing: 0.05em;
+    }
+
+    .o_rag_chat_item {
+        &:hover {
+            background-color: $o-gray-200;
+        }
+        &.active {
+            background-color: $o-gray-200;
+            box-shadow: inset 3px 0 0 $o-brand-primary;
+            font-weight: 500;
+        }
+        .o_rag_delete {
+            visibility: hidden;
+        }
+        &:hover .o_rag_delete {
+            visibility: visible;
+        }
+    }
+
+    .o_rag_main {
+        min-width: 0; // lets long words wrap instead of widening the panel
+    }
+
+    .o_rag_welcome {
+        max-width: 560px;
+    }
+
+    .o_rag_welcome_icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $o-brand-primary;
+        background-color: $o-gray-100;
+
+        .oi {
+            font-size: 2.5rem;
+        }
+    }
+
+    .o_rag_avatar {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $white;
+        background-color: $o-brand-primary;
+    }
+
+    .o_rag_bubble {
+        max-width: 75%;
+        padding: 0.6rem 0.9rem;
+        border-radius: 1rem;
+    }
+
+    .o_rag_bubble_user {
+        color: $white;
+        background-color: $o-brand-primary;
+        border-bottom-right-radius: 0.25rem;
+    }
+
+    .o_rag_bubble_assistant {
+        background-color: $o-gray-100;
+        border: 1px solid $o-gray-200;
+        border-bottom-left-radius: 0.25rem;
+    }
+
+    .o_rag_content,
+    .o_rag_excerpt {
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .o_rag_composer_box {
+        background-color: $o-view-background-color;
+
+        &:focus-within {
+            border-color: $o-brand-primary !important;
+        }
+        textarea {
+            resize: none;
+        }
+    }
+
+    .o_rag_send {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        padding: 0;
+    }
+}

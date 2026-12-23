@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Documents ================= -->
+    <record id="rag_document_view_list" model="ir.ui.view">
+        <field name="name">rag.document.list</field>
+        <field name="model">rag.document</field>
+        <field name="arch" type="xml">
+            <list string="Documents" decoration-muted="state == 'draft'"
+                  decoration-info="state == 'queued'" decoration-danger="state == 'error'">
+                <field name="name"/>
+                <field name="file_name" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="page_count" optional="show"/>
+                <field name="chunk_count" optional="show"/>
+                <field name="embed_model" optional="hide"/>
+                <field name="processed_date" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'ready'" decoration-info="state == 'queued'"
+                       decoration-danger="state == 'error'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="rag_document_view_form" model="ir.ui.view">
+        <field name="name">rag.document.form</field>
+        <field name="model">rag.document</field>
+        <field name="arch" type="xml">
+            <form string="Document">
+                <header>
+                    <button name="action_process" type="object" string="Index Now" class="btn-primary"
+                            invisible="state not in ('draft', 'error')"/>
+                    <button name="action_queue" type="object" string="Index in Background"
+                            invisible="state not in ('draft', 'error')"/>
+                    <button name="action_start_chat" type="object" string="Chat with this Document"
+                            class="btn-primary" invisible="state != 'ready'"/>
+                    <button name="action_process" type="object" string="Re-index"
+                            invisible="state != 'ready'"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                            invisible="state not in ('ready', 'error', 'queued')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,queued,ready"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_chunks" type="object" class="oe_stat_button"
+                                icon="extension" invisible="chunk_count == 0">
+                            <field name="chunk_count" widget="statinfo" string="Chunks"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+                        <strong>Indexing failed: </strong><field name="error_message" class="d-inline"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Employee Handbook 2026"/></h1>
+                    </div>
+                    <group>
+                        <group string="File">
+                            <field name="file" filename="file_name"
+                                   options="{'accepted_file_extensions': '.pdf'}"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="user_id" widget="many2one_avatar_user" readonly="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Index" invisible="state != 'ready'">
+                            <field name="page_count"/>
+                            <field name="char_count"/>
+                            <field name="embed_model"/>
+                            <field name="processed_date"/>
+                            <field name="processing_time"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="What is this document about? (optional)"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="rag_document_view_search" model="ir.ui.view">
+        <field name="name">rag.document.search</field>
+        <field name="model">rag.document</field>
+        <field name="arch" type="xml">
+            <search string="Documents">
+                <field name="name"/>
+                <field name="file_name"/>
+                <field name="user_id"/>
+                <filter name="my_documents" string="My Documents" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="ready" string="Ready" domain="[('state', '=', 'ready')]"/>
+                <filter name="to_index" string="To Index" domain="[('state', 'in', ('draft', 'queued'))]"/>
+                <filter name="error" string="Error" domain="[('state', '=', 'error')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_user" string="Uploaded By" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="rag_document_action" model="ir.actions.act_window">
+        <field name="name">Documents</field>
+        <field name="res_model">rag.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="path">rag-documents</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Upload your first PDF</p>
+            <p>Upload a PDF and click <b>Index Now</b>: the text is split into chunks and
+               embedded with your local Ollama server. Then start chatting with it!</p>
+        </field>
+    </record>
+
+    <!-- ================= Chunks (technical) ================= -->
+    <record id="rag_chunk_view_list" model="ir.ui.view">
+        <field name="name">rag.chunk.list</field>
+        <field name="model">rag.chunk</field>
+        <field name="arch" type="xml">
+            <list string="Chunks" create="0" edit="0">
+                <field name="document_id"/>
+                <field name="sequence"/>
+                <field name="page"/>
+                <field name="content"/>
+                <field name="char_count" optional="show"/>
+                <field name="embed_model" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="rag_chunk_view_form" model="ir.ui.view">
+        <field name="name">rag.chunk.form</field>
+        <field name="model">rag.chunk</field>
+        <field name="arch" type="xml">
+            <form string="Chunk" create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="document_id"/>
+                            <field name="page"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="char_count"/>
+                            <field name="embed_model"/>
+                        </group>
+                    </group>
+                    <separator string="Content"/>
+                    <field name="content"/>
+                    <separator string="Embedding (JSON)" groups="base.group_no_one"/>
+                    <field name="embedding" groups="base.group_no_one"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="rag_chunk_view_search" model="ir.ui.view">
+        <field name="name">rag.chunk.search</field>
+        <field name="model">rag.chunk</field>
+        <field name="arch" type="xml">
+            <search string="Chunks">
+                <field name="content"/>
+                <field name="document_id"/>
+                <group>
+                    <filter name="group_document" string="Document" context="{'group_by': 'document_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="rag_chunk_action" model="ir.actions.act_window">
+        <field name="name">Chunks</field>
+        <field name="res_model">rag.chunk</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

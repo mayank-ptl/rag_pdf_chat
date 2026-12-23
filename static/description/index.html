@@ -1,0 +1,42 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan" style="color:#714B67;">RAG PDF Chat: Chat with your PDFs</h2>
+        <h3 class="oe_slogan">Retrieval-Augmented Generation for Odoo Community, powered by a local LLM (Ollama)</h3>
+        <div class="oe_span12">
+            <img class="img img-fluid" src="banner.png" alt="RAG PDF Chat"/>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">What it does</h2>
+        <div class="oe_span6">
+            <h4>📄 Index your PDFs</h4>
+            <p>Upload PDF documents. RAG PDF Chat extracts their text, splits it into overlapping chunks and turns each
+               chunk into a semantic vector with a local embedding model.</p>
+            <h4>💬 Ask questions in a chat</h4>
+            <p>A chat screen built with OWL. Each question retrieves the most relevant passages, and a local LLM
+               answers using only those passages.</p>
+        </div>
+        <div class="oe_span6">
+            <h4>🔎 Cited answers</h4>
+            <p>Each answer lists its sources (document, page, similarity score and excerpt), so you can check it.</p>
+            <h4>🔐 Private by design</h4>
+            <p>Your documents and conversations never leave your servers. No API key and no cloud subscription.</p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Getting started</h2>
+        <ol class="oe_span12">
+            <li>Install Ollama with <code>scripts/install_ollama.sh</code> (included).</li>
+            <li>Install the module, then open <b>RAG PDF Chat → Configuration → Settings</b> and click <b>Test Connection</b>.</li>
+            <li>Upload a PDF in <b>RAG PDF Chat → Documents</b> and click <b>Index Now</b>.</li>
+            <li>Ask your questions in <b>RAG PDF Chat → Chat</b>.</li>
+        </ol>
+        <p class="oe_span12">Full documentation is in the <code>docs/</code> folder of the module.</p>
+    </div>
+</section>

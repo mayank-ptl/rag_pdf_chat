@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_rag_document_user_read,RAG Document: users read the shared knowledge base,rag.document,group_rag_user,r,
+access_rag_document_user_own,RAG Document: users manage their own documents,rag.document,group_rag_user,cud,"[('user_id', '=', user.id)]"
+access_rag_document_manager,RAG Document: administrators manage everything,rag.document,group_rag_manager,crud,
+access_rag_chunk_user,RAG Chunk: users read the chunks,rag.chunk,group_rag_user,r,
+access_rag_chunk_manager,RAG Chunk: administrators manage the chunks,rag.chunk,group_rag_manager,crud,
+access_rag_chat_user,RAG Chat: users manage their own chats,rag.chat,group_rag_user,crud,"[('user_id', '=', user.id)]"
+access_rag_chat_manager,RAG Chat: administrators see all chats,rag.chat,group_rag_manager,crud,
+access_rag_message_user,RAG Message: messages of own chats only,rag.message,group_rag_user,crud,"[('chat_id.user_id', '=', user.id)]"
+access_rag_message_manager,RAG Message: administrators see all messages,rag.message,group_rag_manager,crud,

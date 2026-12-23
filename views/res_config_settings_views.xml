@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.rag_pdf_chat</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="RAG PDF Chat" string="RAG PDF Chat" name="rag_pdf_chat"
+                     groups="rag_pdf_chat.group_rag_manager">
+                    <block title="Ollama Server" name="rag_ollama">
+                        <setting id="rag_ollama_url" string="Ollama URL"
+                                 help="Where Ollama listens. Use scripts/install_ollama.sh to install it.">
+                            <field name="rag_ollama_url" placeholder="http://localhost:11434"/>
+                            <div class="mt-2">
+                                <field name="rag_timeout" class="o_light_label w-auto"/>
+                                <span class="text-muted"> seconds timeout</span>
+                            </div>
+                            <button name="action_rag_test_connection" type="object"
+                                    string="Test Connection" icon="arrow_right" class="btn-link mt-2"/>
+                        </setting>
+                        <setting id="rag_models" string="Models"
+                                 help="Both models must be pulled on the Ollama server (ollama pull ...).">
+                            <div class="content-group">
+                                <div class="row mt-2">
+                                    <label for="rag_chat_model" class="col-lg-5 o_light_label"/>
+                                    <field name="rag_chat_model" placeholder="llama3.2:3b"/>
+                                </div>
+                                <div class="row">
+                                    <label for="rag_embed_model" class="col-lg-5 o_light_label"/>
+                                    <field name="rag_embed_model" placeholder="nomic-embed-text"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Indexing" name="rag_indexing">
+                        <setting id="rag_chunking" string="Chunking"
+                                 help="How PDFs are cut before embedding. Re-index documents after a change.">
+                            <div class="content-group">
+                                <div class="row mt-2">
+                                    <label for="rag_chunk_size" class="col-lg-5 o_light_label"/>
+                                    <field name="rag_chunk_size"/>
+                                </div>
+                                <div class="row">
+                                    <label for="rag_chunk_overlap" class="col-lg-5 o_light_label"/>
+                                    <field name="rag_chunk_overlap"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Answering" name="rag_answering">
+                        <setting id="rag_retrieval" string="Retrieval"
+                                 help="How many passages are given to the LLM, and how similar they must be.">
+                            <div class="content-group">
+                                <div class="row mt-2">
+                                    <label for="rag_top_k" class="col-lg-5 o_light_label"/>
+                                    <field name="rag_top_k"/>
+                                </div>
+                                <div class="row">
+                                    <label for="rag_min_score" class="col-lg-5 o_light_label"/>
+                                    <field name="rag_min_score"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="rag_generation" string="Generation"
+                                 help="Creativity of the answers and memory of the conversation.">
+                            <div class="content-group">
+                                <div class="row mt-2">
+                                    <label for="rag_temperature" class="col-lg-5 o_light_label"/>
+                                    <field name="rag_temperature"/>
+                                </div>
+                                <div class="row">
+                                    <label for="rag_history_size" class="col-lg-5 o_light_label"/>
+                                    <field name="rag_history_size"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="rag_settings_action" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <!-- <field name="target">inline</field> -->
+        <field name="context">{'module': 'rag_pdf_chat', 'bin_size': False}</field>
+    </record>
+</odoo>

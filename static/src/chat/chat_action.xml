@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!--
+        Odoo 20 has no Font Awesome any more: icons are Material Symbols,
+        written as <i class="oi" data-icon="name"/> (see web/tooling/icons/icons_wishlist.txt).
+    -->
+    <t t-name="rag_pdf_chat.ChatAction">
+        <div class="o_rag_chat d-flex h-100 bg-view">
+
+            <!-- Sidebar: list of chats -->
+            <aside class="o_rag_sidebar d-flex flex-column border-end">
+                <div class="p-3">
+                    <button class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-1"
+                            t-on-click="() => this.onNewChat()">
+                        <i class="oi" data-icon="add"/> New Chat
+                    </button>
+                </div>
+                <div class="o_rag_sidebar_title px-3 pb-1 text-muted text-uppercase">Conversations</div>
+                <div class="flex-grow-1 overflow-auto px-2">
+                    <t t-foreach="this.state.chats" t-as="chat" t-key="chat.id">
+                        <div class="o_rag_chat_item d-flex align-items-center rounded px-2 py-2 mb-1 cursor-pointer"
+                             t-att-class="{ 'active': chat.id === this.state.chat?.id }"
+                             t-on-click="() => this.onSelectChat(chat.id)">
+                            <i class="oi me-2 text-muted" data-icon="chat_bubble"/>
+                            <span class="flex-grow-1 text-truncate" t-att-title="chat.name" t-esc="chat.name"/>
+                            <button class="btn btn-link btn-sm text-muted o_rag_delete p-0 ms-1"
+                                    title="Delete chat"
+                                    t-on-click.stop="() => this.onDeleteChat(chat.id)">
+                                <i class="oi" data-icon="delete"/>
+                            </button>
+                        </div>
+                    </t>
+                    <div t-if="!this.state.chats.length" class="px-2 py-3 text-muted small">
+                        No conversation yet. Ask a question to start one.
+                    </div>
+                </div>
+                <div class="p-3 border-top small">
+                    <a href="#" class="d-flex align-items-center gap-1" t-on-click.prevent="() => this.openDocuments()">
+                        <i class="oi" data-icon="picture_as_pdf"/> Manage documents
+                    </a>
+                </div>
+            </aside>
+
+            <!-- Main panel: conversation -->
+            <main class="o_rag_main d-flex flex-column flex-grow-1">
+                <header class="d-flex align-items-center gap-3 px-4 py-2 border-bottom">
+                    <div class="o_rag_avatar"><i class="oi" data-icon="forum"/></div>
+                    <div class="flex-grow-1 o_rag_min_w_0">
+                        <h5 class="mb-0 text-truncate" t-esc="this.state.chat?.name or 'RAG PDF Chat'"/>
+                        <small class="text-muted d-flex align-items-center gap-1">
+                            <i class="oi" data-icon="database"/>
+                            <span class="text-truncate">Searching in: <t t-esc="this.documentsLabel"/></span>
+                        </small>
+                    </div>
+                </header>
+
+                <div class="o_rag_messages flex-grow-1 overflow-auto px-4 py-3" t-ref="this.messagesRef">
+                    <!-- Welcome screen -->
+                    <div t-if="!this.state.chat?.messages?.length and !this.state.loading"
+                         class="o_rag_welcome text-center mx-auto mt-5">
+                        <div class="o_rag_welcome_icon mx-auto mb-3">
+                            <i class="oi" data-icon="forum"/>
+                        </div>
+                        <h3>Ask your documents anything</h3>
+                        <p class="text-muted">
+                            A local LLM (Ollama) answers using only the passages found in your indexed PDFs,
+                            and cites them as [1], [2]… so you can check every answer.
+                        </p>
+                        <div class="d-flex flex-column gap-2 mt-4">
+                            <t t-foreach="this.suggestions" t-as="suggestion" t-key="suggestion_index">
+                                <button class="btn btn-outline-secondary text-start d-flex align-items-center"
+                                        t-on-click="() => this.onUseSuggestion(suggestion)">
+                                    <i class="oi me-2 text-primary" data-icon="lightbulb"/><t t-esc="suggestion"/>
+                                </button>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Messages -->
+                    <t t-foreach="this.state.chat?.messages or []" t-as="message" t-key="message.id">
+                        <div class="o_rag_message d-flex mb-3"
+                             t-att-class="message.role === 'user' ? 'justify-content-end' : 'justify-content-start'">
+                            <div t-if="message.role === 'assistant'" class="o_rag_avatar me-2">
+                                <i class="oi" data-icon="school"/>
+                            </div>
+                            <div class="o_rag_bubble" t-att-class="'o_rag_bubble_' + message.role">
+                                <div class="o_rag_content" t-esc="message.content"/>
+                                <div t-if="message.role === 'assistant'"
+                                     class="o_rag_meta d-flex align-items-center gap-3 mt-2 small text-muted">
+                                    <a t-if="message.sources.length" href="#"
+                                       class="text-muted d-flex align-items-center"
+                                       t-on-click.prevent="() => this.toggleSources(message.id)">
+                                        <i class="oi" t-att-data-icon="this.state.openSources[message.id] ? 'keyboard_arrow_down' : 'keyboard_arrow_right'"/>
+                                        <t t-esc="message.sources.length"/> source(s)
+                                    </a>
+                                    <span t-if="message.response_time" class="d-flex align-items-center gap-1">
+                                        <i class="oi" data-icon="schedule"/><t t-esc="message.response_time"/>s
+                                    </span>
+                                    <a href="#" class="text-muted d-flex align-items-center gap-1"
+                                       title="Copy the answer"
+                                       t-on-click.prevent="() => this.copyAnswer(message)">
+                                        <i class="oi" data-icon="content_copy"/> Copy
+                                    </a>
+                                </div>
+                                <div t-if="this.state.openSources[message.id]" class="o_rag_sources mt-2">
+                                    <t t-foreach="message.sources" t-as="source" t-key="source.chunk_id">
+                                        <div class="o_rag_source border rounded p-2 mb-2 small bg-view">
+                                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                                <a href="#" class="fw-bold d-flex align-items-center gap-1 o_rag_min_w_0"
+                                                   t-on-click.prevent="() => this.openDocument(source.document_id)">
+                                                    <i class="oi" data-icon="picture_as_pdf"/>
+                                                    <span class="text-truncate">[<t t-esc="source.index"/>] <t t-esc="source.document"/>, page <t t-esc="source.page"/></span>
+                                                </a>
+                                                <span class="badge rounded-pill" title="Cosine similarity"
+                                                      t-att-class="this.scoreClass(source.score)"
+                                                      t-esc="this.formatScore(source.score)"/>
+                                            </div>
+                                            <div class="text-muted mt-1 o_rag_excerpt" t-esc="source.excerpt"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Thinking indicator -->
+                    <div t-if="this.state.loading" class="o_rag_message d-flex mb-3">
+                        <div class="o_rag_avatar me-2"><i class="oi" data-icon="school"/></div>
+                        <div class="o_rag_bubble o_rag_bubble_assistant text-muted d-flex align-items-center">
+                            <i class="oi oi-spin me-2" data-icon="progress_activity"/>
+                            Searching the documents and writing an answer…
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Composer -->
+                <footer class="o_rag_composer p-3">
+                    <div class="o_rag_composer_box d-flex gap-2 align-items-end border rounded-3 p-2">
+                        <textarea class="form-control border-0 shadow-none" rows="2"
+                                  placeholder="Ask a question about your documents… (Enter to send, Shift+Enter for a new line)"
+                                  t-ref="this.inputRef"
+                                  t-model.proxy="this.state.question"
+                                  t-on-keydown="this.onKeydown"
+                                  t-att-disabled="this.state.loading"/>
+                        <button class="btn btn-primary o_rag_send d-flex align-items-center justify-content-center"
+                                title="Send"
+                                t-att-disabled="this.state.loading or !this.state.question.trim()"
+                                t-on-click="() => this.onSend()">
+                            <i class="oi" data-icon="send"/>
+                        </button>
+                    </div>
+                </footer>
+            </main>
+        </div>
+    </t>
+
+</templates>

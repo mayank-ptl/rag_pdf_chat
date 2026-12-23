@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_rag_root" name="RAG PDF Chat" sequence="60"
+              web_icon="rag_pdf_chat,static/description/icon.png"
+              groups="rag_pdf_chat.group_rag_user"/>
+
+    <menuitem id="menu_rag_chat" name="Chat" parent="menu_rag_root"
+              action="rag_chat_client_action" sequence="10"/>
+    <menuitem id="menu_rag_documents" name="Documents" parent="menu_rag_root"
+              action="rag_document_action" sequence="20"/>
+
+    <menuitem id="menu_rag_config" name="Configuration" parent="menu_rag_root"
+              sequence="100" groups="rag_pdf_chat.group_rag_manager"/>
+    <menuitem id="menu_rag_settings" name="Settings" parent="menu_rag_config"
+              action="rag_settings_action" sequence="10"/>
+    <menuitem id="menu_rag_chat_history" name="Chat History" parent="menu_rag_config"
+              action="rag_chat_action" sequence="20"/>
+    <menuitem id="menu_rag_chunks" name="Chunks" parent="menu_rag_config"
+              action="rag_chunk_action" sequence="30"/>
+</odoo>
