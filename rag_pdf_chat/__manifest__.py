@@ -16,7 +16,7 @@ A Retrieval-Augmented Generation (RAG) module for Odoo Community.
     'version': '20.0.1.0.0',
     'category': 'Productivity',
     'author': "Mayank Patel",
-    'website': "https://github.com/<your-github-username>/rag_pdf_chat",
+    'website': "https://github.com/mayank-ptl/rag_pdf_chat",
     'license': 'LGPL-3',
     'depends': ['base', 'web', 'mail'],
     'external_dependencies': {
