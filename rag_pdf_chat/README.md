@@ -69,6 +69,11 @@ flowchart LR
 
 ### 1. Install Ollama and the models
 
+Choose one of the two options below. Both give you Ollama on `http://localhost:11434` with the two models the module
+uses by default: `llama3.2:3b` writes the answers and `nomic-embed-text` builds the embeddings.
+
+#### Option A: install script (Linux)
+
 ```bash
 git clone -b 20.0 https://github.com/mayank-ptl/rag_pdf_chat.git
 cd rag_pdf_chat/rag_pdf_chat
@@ -77,15 +82,48 @@ cd rag_pdf_chat/rag_pdf_chat
 ./scripts/install_ollama.sh --listen-all    # Ollama on a dedicated (GPU) server
 ```
 
-The script installs Ollama, starts it as a service, pulls `llama3.2:3b` and `nomic-embed-text`, and runs a smoke
-test. See [docs/INSTALL_OLLAMA.md](docs/INSTALL_OLLAMA.md) for Docker, macOS, Windows, GPU and security notes.
+The script installs Ollama, starts it as a service, pulls both models and runs a smoke test.
+
+#### Option B: Docker
+
+If you prefer not to run the script, or Ollama should not be installed on the host, run the official
+`ollama/ollama` image:
+
+```bash
+# CPU only
+docker run -d --name ollama --restart unless-stopped \
+  -p 127.0.0.1:11434:11434 -v ollama:/root/.ollama ollama/ollama
+
+# or, with an NVIDIA GPU (requires the NVIDIA Container Toolkit)
+docker run -d --name ollama --restart unless-stopped --gpus=all \
+  -p 127.0.0.1:11434:11434 -v ollama:/root/.ollama ollama/ollama
+
+# pull the models into the container
+docker exec ollama ollama pull llama3.2:3b
+docker exec ollama ollama pull nomic-embed-text
+
+# check that Ollama answers and the models are there
+curl http://localhost:11434/api/tags
+```
+
+- The `ollama` volume keeps the downloaded models when the container is recreated.
+- `127.0.0.1:` keeps Ollama reachable only from this machine. Docker bypasses firewall rules such as ufw, so do not
+  publish the port as `-p 11434:11434` on a server reachable from the internet.
+- If Odoo itself runs in Docker, `localhost` inside the Odoo container is not the host. Put both containers on the
+  same Docker network and set the Ollama URL in Odoo to `http://ollama:11434`.
+  [docs/INSTALL_OLLAMA.md](docs/INSTALL_OLLAMA.md#option-c-docker) has a ready-made `docker-compose.yml` for that.
+
+See [docs/INSTALL_OLLAMA.md](docs/INSTALL_OLLAMA.md) for macOS, Windows, GPU sizing and security notes.
 
 ### 2. Install the Odoo module
 
 ```bash
+git clone -b 20.0 https://github.com/mayank-ptl/rag_pdf_chat.git    # skip if you already cloned it in step 1
+cd rag_pdf_chat
+
 # the module is the "rag_pdf_chat" folder inside the repository:
 # add the cloned repository to your addons path, or copy the module folder into one
-cp -r rag_pdf_chat /path/to/your/custom/addons/    # run from the repository root
+cp -r rag_pdf_chat /path/to/your/custom/addons/
 
 ./odoo-bin -c odoo.conf -d mydb -i rag_pdf_chat
 ```
